@@ -1,0 +1,14 @@
+{
+  "platformName": "iOS",
+  "appium:automationName": "XCUITest",
+  "appium:udid": "00008150-001575D82E44401C",
+  "appium:deviceName": "qishiyi",
+  "appium:bundleId": "com.terramaster.mobile.max",
+  "appium:noReset": true,
+  "appium:xcodeOrgId": "FQ4RPH6JLZ",
+  "appium:xcodeSigningId": "Apple Development",
+  "appium:updatedWDABundleId": "com.qimiao.WebDriverAgentRunner",
+  "appium:useNewWDA": false,
+  "appium:wdaLaunchTimeout": 180000,
+  "appium:newCommandTimeout": 300
+}

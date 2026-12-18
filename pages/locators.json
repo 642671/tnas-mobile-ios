@@ -1,0 +1,7 @@
+{
+  "_note": "定位库外置：用 Appium Inspector 抓到控件树后填入真实 locator，用例无需改动。当前为占位值，调用未配置的定位会抛出明确错误。",
+  "tnas_home": {
+    "nav_title": {"using": "-ios predicate string", "value": "TODO: 抓取后填写，例如 type == 'XCUIElementTypeNavigationBar'"},
+    "primary_button": {"using": "accessibility id", "value": "TODO: 抓取后填写 accessibility id"}
+  }
+}

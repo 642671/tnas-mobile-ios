@@ -9,6 +9,11 @@ DerivedData/
 # 截图与运行时产物
 *.png
 *.jpg
+*.log
+reports/
+
+# 工具生成的临时检查文件
+*.miora
 
 # 密钥与凭证（公钥也排除，避免泄露设备信息）
 *.pub

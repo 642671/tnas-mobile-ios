@@ -1,7 +1,9 @@
 # TNAS Mobile iOS 真机自动化 — Python 依赖锁定
 # 安装：python3 -m pip install -r requirements.txt
-# 说明：test_tnas_smoke.py 仅用标准库；下列依赖供设备检测/隧道与构建脚本使用。
+# 说明：框架驱动层用标准库 urllib 直连 W3C WebDriver 协议；
+#       pytest 供用例层与编排层使用；下列两个包供设备检测/隧道与构建脚本使用。
 # 版本来源：2026-12-18 在本机实测，与 SETUP_REPORT.md 记录一致。
 
+pytest==9.2.0
 Appium-Python-Client==6.7.9
 pymobiledevice3==11.77.5
