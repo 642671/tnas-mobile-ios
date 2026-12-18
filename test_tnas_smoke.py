@@ -65,7 +65,8 @@ def main():
 
     print("== 2. 创建会话（启动 TNAS Mobile）==")
     try:
-        result = post("/session", {"capabilities": {"firstMatch": [{}], "alwaysMatch": CAPS}})
+        # 首次会话 Appium 要构建+签名 WDA（2-5 分钟），放宽客户端超时避免提前断开
+        result = post("/session", {"capabilities": {"firstMatch": [{}], "alwaysMatch": CAPS}}, timeout=360)
         session_id = result["value"]["sessionId"]
         print("   sessionId:", session_id)
     except urllib.error.HTTPError as e:
@@ -81,7 +82,14 @@ def main():
     try:
         base = f"/session/{session_id}"
         print("== 3. 冒烟检查 ==")
-        print("   当前 Activity/页面:", get(base + "/appium/device/current_activity")["value"])
+        # iOS 没有 Activity 概念：current_activity 是 Android 专用命令，XCUITest 会报
+        # "Method has not yet been implemented"。改用官方支持的 app_state（4=前台运行）。
+        try:
+            state = post(base + "/appium/device/app_state", {"bundleId": BUNDLE_ID})["value"]
+            state_text = {0: "未安装", 1: "未运行", 2: "后台挂起", 3: "后台", 4: "前台"}.get(state, str(state))
+            print(f"   应用状态: {state} ({state_text})")
+        except Exception as e:
+            print("   app_state 检查失败（不影响主流程）:", e)
         page = get(base + "/source")["value"]
         print("   页面源长度:", len(str(page)))
         print("   页面源预览:", str(page)[:500])

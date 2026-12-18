@@ -37,7 +37,11 @@
 ├── setup_ssh_from_mac.sh  # 打通 WSL → Mac 免密 SSH
 ├── fix_ssh_auth.sh        # 修复 SSH 公钥认证（StrictModes 权限问题）
 ├── setup_wsl_ssh.sh       # WSL 侧 SSH 配置脚本
-└── DeviceRegApp/          # 设备注册用的最小 SwiftUI App
+├── DeviceRegApp/          # 设备注册用的最小 SwiftUI App
+├── requirements.txt       # Python 依赖版本锁定
+├── package.json           # Node/Appium 版本声明与复现命令
+├── .python-version        # Python 3.13.12
+└── .nvmrc                 # Node 22.23.4
 ```
 
 ## 快速开始
@@ -62,6 +66,38 @@ python3 test_tnas_smoke.py
 3. **免费账号签名 WDA**：默认 bundle id `com.facebook.WebDriverAgentRunner` 无法用免费 Personal Team 签名，通过 `updatedWDABundleId` 改为团队唯一 id。
 4. **设备注册**：免费账号需把设备 UDID 写进 Provisioning Profile；通过签名安装一个最小 App 触发 Xcode 自动注册。
 5. **签名有效期**：免费账号签名 7 天过期，需定期重签 WDA。
+
+## 依赖版本锁定与复现
+
+环境依赖已声明在以下文件，换机/重建时按此对齐版本：
+
+| 依赖项 | 版本 | 声明位置 |
+|---|---|---|
+| Python | 3.13.12 | `.python-version` |
+| Appium-Python-Client | 6.7.9 | `requirements.txt` |
+| pymobiledevice3 | 11.77.5 | `requirements.txt` |
+| Node | 22.23.4 | `.nvmrc` |
+| npm | 10.9.9 | `package.json` engines |
+| Appium | 4.1.0 | `package.json` config |
+| XCUITest driver | 13.10.1 | `package.json` config |
+
+复现命令（在 Mac 普通终端）：
+
+```bash
+# Python 侧
+pyenv install 3.13.12 && pyenv local 3.13.12   # 或用任意方式安装该版本
+python3 -m pip install -r requirements.txt
+
+# Node / Appium 侧
+nvm use                                        # 读取 .nvmrc → 22.23.4
+npm install -g appium@4.1.0
+appium driver install xcuitest@13.10.1
+```
+
+> 注意：当前机器上的 Python/Node **并非系统自带**，而是 WorkBuddy 内置路径
+> (`~/.workbuddy/binaries/...`)。脱离该环境后这些路径不存在，需按上表自行安装。
+> Appium 为全局 CLI + driver 机制，`package.json` 仅作版本声明，不含 `dependencies`
+> 以避免与全局安装冲突；`npm run` 提供了启动/复现的快捷命令。
 
 ## 环境限制说明
 

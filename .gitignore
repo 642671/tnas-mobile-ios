@@ -16,5 +16,8 @@ DerivedData/
 *.mobileprovision
 *.provisionprofile
 
+# 本地工作日志（非项目文件）
+.workbuddy/
+
 # macOS
 .DS_Store

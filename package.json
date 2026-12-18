@@ -1,0 +1,22 @@
+{
+  "name": "tnas-mobile-ios-automation",
+  "version": "1.0.0",
+  "private": true,
+  "description": "TNAS Mobile iOS 真机自动化环境 — Node/Appium 侧版本声明与复现命令（非 npm 项目，不含 dependencies）",
+  "engines": {
+    "node": "22.23.4",
+    "npm": "10.9.9"
+  },
+  "config": {
+    "appium": "4.1.0",
+    "xcuitestDriver": "13.10.1",
+    "appiumPythonClient": "6.7.9",
+    "pymobiledevice3": "11.77.5"
+  },
+  "scripts": {
+    "appium": "appium --address 127.0.0.1 --port 4723",
+    "smoke": "python3 test_tnas_smoke.py",
+    "setup:driver": "appium driver install xcuitest@13.10.1",
+    "setup:python": "python3 -m pip install -r requirements.txt"
+  }
+}
