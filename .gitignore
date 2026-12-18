@@ -1,0 +1,20 @@
+# 临时缓存 / 构建产物
+.brewcache/
+.pipx/
+__pycache__/
+*.pyc
+DerivedData/
+*.xcactivitylog
+
+# 截图与运行时产物
+*.png
+*.jpg
+
+# 密钥与凭证（公钥也排除，避免泄露设备信息）
+*.pub
+*.p12
+*.mobileprovision
+*.provisionprofile
+
+# macOS
+.DS_Store
