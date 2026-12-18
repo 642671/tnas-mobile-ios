@@ -40,6 +40,7 @@
 ├── DeviceRegApp/          # 设备注册用的最小 SwiftUI App
 ├── requirements.txt       # Python 依赖版本锁定
 ├── package.json           # Node/Appium 版本声明与复现命令
+├── inspector-caps.json    # Appium Inspector 连接用的 capabilities
 ├── .python-version        # Python 3.13.12
 └── .nvmrc                 # Node 22.23.4
 ```
@@ -66,6 +67,20 @@ python3 test_tnas_smoke.py
 3. **免费账号签名 WDA**：默认 bundle id `com.facebook.WebDriverAgentRunner` 无法用免费 Personal Team 签名，通过 `updatedWDABundleId` 改为团队唯一 id。
 4. **设备注册**：免费账号需把设备 UDID 写进 Provisioning Profile；通过签名安装一个最小 App 触发 Xcode 自动注册。
 5. **签名有效期**：免费账号签名 7 天过期，需定期重签 WDA。
+
+## Appium Inspector（元素定位）
+
+已安装 **Appium Inspector 2026.12.1**（官方 dmg；brew cask 自 2026-09 起因 Gatekeeper 检查被禁用）。用于可视化抓取页面控件树、生成定位表达式，配合冒烟脚本写用例。
+
+连接步骤：
+
+1. 先启动 Appium 服务：`appium --address 127.0.0.1 --port 4723`（或 `npm run appium`），保持窗口开着。
+2. 打开 Appium Inspector，启动页 **Remote Server** 填：
+   - Address `127.0.0.1`，Port `4723`，Path 留空（Appium 4 用根路径，无需 `/wd/hub`）。
+3. 切到 **Desired Capabilities** → 点 **JSON Representation** 编辑图标 → 把 `inspector-caps.json` 整段粘贴 → **Start Session**。
+4. 手机需 USB 连接、解锁并已信任；首次会话 Appium 要构建/签名 WDA，等待 2–5 分钟属正常。
+
+> `inspector-caps.json` 与 `test_tnas_smoke.py` 的 capabilities 基本一致，唯一差别是 `useNewWDA=false`——Inspector 复用设备上已装的 WDA 启动更快；WDA 签名过期需要重签时再改回 `true`。
 
 ## 依赖版本锁定与复现
 
@@ -103,6 +118,20 @@ appium driver install xcuitest@13.10.1
 
 自动化 Agent 的执行环境无法访问 Xcode 的 KeychainService（报 `No Accounts`），因此涉及 Apple 账号签名的步骤（WDA 构建、设备注册）需在用户自己的终端执行。脚本已封装好，只需复制粘贴命令。
 
+## 端到端会话诊断（2026-12-18 实测）
+
+在自动化执行环境内直接跑 `test_tnas_smoke.py`，Appium 4.1.0 能完成设备发现、Lockdown/TLS 握手与端口转发，但启动 WDA 时 `xcodebuild` 退出 `code 65`。开启 `showXcodeLog` 后拿到完整证据链，三个限制叠加：
+
+| # | 根因 | 日志证据 | 解决方式 |
+|---|---|---|---|
+| 1 | 缺 provisioning profile（**直接原因**） | `No profiles for 'com.qimiao.WebDriverAgentRunner.xctrunner' were found ... Automatic signing is disabled` | 用户终端跑 `bash build_wda.sh`（带 `-allowProvisioningUpdates`）生成 profile |
+| 2 | 无 RemoteXPC 隧道（iOS 17+ 跑 XCTest 必需） | `No RemoteXPC tunnel is available ... features that need a tunnel (e.g. XCTest) will fail` | `sudo appium driver run xcuitest tunnel-creation`（需 root） |
+| 3 | 沙箱限制 CoreDevice 文件访问 | `CoreDevice was unable to create bookmark data. Access to the resource was denied by this process' sandbox` | 换普通终端执行 |
+
+**关键实测结论**：XCUITest driver 13.10.1 **不识别** `appium:allowProvisioningUpdates`（日志：`The following provided capabilities were not recognized by this driver`），且 Appium 自身下发的 xcodebuild 命令不带 `-allowProvisioningUpdates`。因此会话内无法自动补 profile——这正是必须先用 `build_wda.sh` 预构建一次 WDA 的原因，也印证了「环境限制说明」的判断。
+
+结论：**设备通信层已验证可用**，阻塞点集中在需要 GUI 会话 / root 权限的签名与隧道环节，需在自己的终端完成。
+
 ## 状态
 
 - [x] WSL → Mac 免密 SSH 打通并验收
@@ -110,4 +139,4 @@ appium driver install xcuitest@13.10.1
 - [x] iPhone 真机识别、开发者模式、信任状态确认
 - [x] 设备注册进 Personal Team
 - [x] Appium capabilities 与冒烟脚本就绪
-- [ ] 端到端会话跑通（待首次 WDA 签名构建后验证）
+- [ ] 端到端会话跑通（阻塞于 WDA 签名构建 + RemoteXPC 隧道，需用户终端执行；见上节诊断）
