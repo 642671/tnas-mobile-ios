@@ -24,7 +24,10 @@ CAPS = {
     "appium:xcodeOrgId": "FQ4RPH6JLZ",
     "appium:xcodeSigningId": "Apple Development",
     "appium:updatedWDABundleId": "com.qimiao.WebDriverAgentRunner",
-    "appium:useNewWDA": True,
+    # WDA 已由 build_wda.sh 签名装到真机并信任开发者证书，复用即可。
+    # 设为 True 会让 Appium 每次重新安装 WDA，导致证书信任状态失效、启动失败。
+    # WDA 签名过期（免费账号 7 天）需重签时，重跑 build_wda.sh 后再跑本脚本。
+    "appium:useNewWDA": False,
     "appium:wdaLaunchTimeout": 180000,
     "appium:newCommandTimeout": 300,
 }
