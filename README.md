@@ -116,7 +116,7 @@ appium driver install xcuitest@13.10.1
 
 ## 环境限制说明
 
-自动化 Agent 的执行环境无法访问 Xcode 的 KeychainService（报 `No Accounts`），因此涉及 Apple 账号签名的步骤（WDA 构建、设备注册）需在用户自己的终端执行。脚本已封装好，只需复制粘贴命令。
+自动化 Agent 的执行环境无法访问 Xcode 的 KeychainService（日志可见 `No Accounts` / `No such process`），首次涉及 Apple 账号签名的步骤建议在用户自己的终端执行。但描述文件已生成、钥匙串已解锁并完成 codesign 授权后，`build_wda.sh` 也能直接跑通。**设备端的「信任开发者证书」只能在手机上点一次**，无法由命令行代劳（`amfi trust-app-signer` 会返回 `success: False`）。
 
 ## 端到端会话诊断（2026-12-18 实测）
 
@@ -130,7 +130,17 @@ appium driver install xcuitest@13.10.1
 
 **关键实测结论**：XCUITest driver 13.10.1 **不识别** `appium:allowProvisioningUpdates`（日志：`The following provided capabilities were not recognized by this driver`），且 Appium 自身下发的 xcodebuild 命令不带 `-allowProvisioningUpdates`。因此会话内无法自动补 profile——这正是必须先用 `build_wda.sh` 预构建一次 WDA 的原因，也印证了「环境限制说明」的判断。
 
-结论：**设备通信层已验证可用**，阻塞点集中在需要 GUI 会话 / root 权限的签名与隧道环节，需在自己的终端完成。
+### 最终解决与根因 4
+
+按上述顺序逐项解决后（生成 profile → 消除钥匙串弹窗 → 装 WDA → 信任证书），会话仍报 code 65，最后定位到**第 4 个根因**：
+
+| # | 根因 | 解决方式 |
+|---|---|---|
+| 4 | `useNewWDA: true` 让 Appium 每次会话**重新安装 WDA**，导致设备端开发者证书信任状态失效 | 改为 `appium:useNewWDA: false`，复用已装并已信任的 WDA |
+
+钥匙串弹窗可用 `security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k <登录钥匙串密码> ~/Library/Keychains/login.keychain-db` 从根上消除（Xcode 无人值守签名标准做法）；设备端证书信任需在手机「设置 → 通用 → VPN 与设备管理」点一次。
+
+**实测结果（2026-12-18 12:05）**：会话创建成功，页面源 24317 字符（TNAS mobile 控件树）、`app_state=4`（前台）、截图 1.89 MB 正常落盘，端到端跑通。隧道只是 warning（部分高级特性不可用），并非阻塞项。
 
 ## 状态
 
@@ -139,4 +149,5 @@ appium driver install xcuitest@13.10.1
 - [x] iPhone 真机识别、开发者模式、信任状态确认
 - [x] 设备注册进 Personal Team
 - [x] Appium capabilities 与冒烟脚本就绪
-- [ ] 端到端会话跑通（阻塞于 WDA 签名构建 + RemoteXPC 隧道，需用户终端执行；见上节诊断）
+- [x] Appium Inspector 安装与连接配置
+- [x] 端到端会话跑通（WDA 已签名装机，冒烟脚本可抓取页面源、应用状态与截图；见上节诊断）
